@@ -44,20 +44,34 @@ export function filterHistory(
 
   // Date range filter
   if (filters.dateRange !== 'all') {
-    const now = Date.now();
-    const ranges = {
-      today: 24 * 60 * 60 * 1000, // 1 day
-      week: 7 * 24 * 60 * 60 * 1000, // 7 days
-      month: 30 * 24 * 60 * 60 * 1000, // 30 days
-    };
-
-    const rangeMs = ranges[filters.dateRange];
-    const cutoff = now - rangeMs;
+    const cutoff = getDateRangeCutoff(filters.dateRange, new Date());
 
     filtered = filtered.filter(entry => entry.timestamp >= cutoff);
   }
 
   return filtered;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Oldest timestamp a date range still includes.
+ * "Today" starts at local midnight, so a translation made yesterday
+ * afternoon is not listed under it the next morning. "Week" and "month"
+ * are rolling windows of 7 and 30 days.
+ */
+export function getDateRangeCutoff(
+  dateRange: Exclude<HistoryFilters['dateRange'], 'all'>,
+  now: Date,
+): number {
+  if (dateRange === 'today') {
+    const startOfToday = new Date(now);
+    startOfToday.setHours(0, 0, 0, 0);
+    return startOfToday.getTime();
+  }
+
+  const days = dateRange === 'week' ? 7 : 30;
+  return now.getTime() - days * DAY_MS;
 }
 
 /**
