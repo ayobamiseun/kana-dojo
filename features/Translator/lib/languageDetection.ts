@@ -14,8 +14,14 @@ export function detectLanguage(text: string): LanguageDetectionResult {
 
   // Count Japanese characters
   const hiraganaCount = (trimmedText.match(/[\u3040-\u309F]/g) || []).length;
-  const katakanaCount = (trimmedText.match(/[\u30A0-\u30FF]/g) || []).length;
-  const kanjiCount = (trimmedText.match(/[\u4E00-\u9FAF]/g) || []).length;
+  // Full-width katakana plus the half-width forms (ｶﾀｶﾅ, U+FF66-U+FF9F)
+  const katakanaCount = (
+    trimmedText.match(/[\u30A0-\u30FF\uFF66-\uFF9F]/g) || []
+  ).length;
+  // CJK Unified Ideographs, Extension A, and the iteration mark 々
+  const kanjiCount = (
+    trimmedText.match(/[\u4E00-\u9FFF\u3400-\u4DBF\u3005]/g) || []
+  ).length;
   const japaneseCount = hiraganaCount + katakanaCount + kanjiCount;
 
   // Count Latin characters (excluding spaces and punctuation)
